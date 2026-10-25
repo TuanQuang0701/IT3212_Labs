@@ -1,0 +1,3 @@
+PASS Lab12 extracted Publish app started and captured
+PASS Lab15 extracted Publish app started and captured
+PASS Lab16 extracted Publish app started and captured

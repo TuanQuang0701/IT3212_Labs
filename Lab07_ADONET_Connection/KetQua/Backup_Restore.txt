@@ -1,0 +1,20 @@
+Changed database context to 'master'.
+Processed 584 pages for database 'QLSinhVien', file 'QLSinhVien' on file 1.
+Processed 2 pages for database 'QLSinhVien', file 'QLSinhVien_log' on file 1.
+BACKUP DATABASE successfully processed 586 pages in 0.082 seconds (55.783 MB/sec).
+The backup set on file 1 is valid.
+Processed 584 pages for database 'QLSinhVien_Lab_Verify', file 'QLSinhVien' on file 1.
+Processed 2 pages for database 'QLSinhVien_Lab_Verify', file 'QLSinhVien_log' on file 1.
+RESTORE DATABASE successfully processed 586 pages in 0.020 seconds (228.710 MB/sec).
+TruocXoa    SauXoa
+----------- -----------
+         24          23
+Processed 584 pages for database 'QLSinhVien_Lab_Verify', file 'QLSinhVien' on file 1.
+Processed 2 pages for database 'QLSinhVien_Lab_Verify', file 'QLSinhVien_log' on file 1.
+RESTORE DATABASE successfully processed 586 pages in 0.020 seconds (228.710 MB/sec).
+SoSinhVienSauPhucHoi
+--------------------
+                  24
+MaSV            HoTen
+--------------- ----------------------------------------------------------------------------------------------------
+SV001           Nguy?n An 1

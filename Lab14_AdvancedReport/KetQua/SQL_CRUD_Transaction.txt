@@ -1,0 +1,33 @@
+﻿PASS Kết nối SQL thật
+PASS Tối thiểu 24 sinh viên
+PASS 3 khoa 5 học phần
+PASS SP thêm dữ liệu Unicode
+PASS Trùng mã bị từ chối
+PASS BUS chặn điểm 11
+PASS SQL CHECK điểm
+PASS SQL khóa ngoại khoa
+PASS Phát hiện RowVersion cũ
+PASS Lỗi học phần làm rollback
+PASS Không có sinh viên dở dang
+PASS Commit sinh viên và 2 đăng ký
+PASS DEFAULT ngày đăng ký
+PASS CHECK học kỳ
+PASS Batch commit
+PASS Batch lỗi hoàn tác
+PASS Điểm cũ giữ nguyên sau rollback
+PASS Chuyển khoa và lịch sử
+PASS UNIQUE email
+PASS SP tìm tham số
+PASS Scalar NULL
+PASS Tham số không SQL injection
+PASS DataReader nạp DataTable
+PASS Xóa mềm
+PASS SP OUTPUT tổng sinh viên
+PASS DataAdapter Fill và khóa chính
+PASS RowState Modified
+PASS RejectChanges hoàn tác cục bộ
+PASS CommandBuilder Update SQL
+PASS Update gọi AcceptChanges
+PASS XML đọc độc lập kết nối
+PASS Merge trùng khóa ghi đè
+Tất cả kiểm tra SQL đạt. Các mã ZT dùng riêng cho kiểm thử và được dọn trong finally.

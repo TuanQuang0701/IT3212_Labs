@@ -1,0 +1,18 @@
+﻿PASS Đăng nhập Admin và Viewer
+PASS Từ chối mật khẩu sai
+PASS Viewer xem dữ liệu
+PASS BUS chặn Viewer xóa
+PASS BUS chặn Viewer xem Audit
+PASS CRUD qua BUS/DAL
+PASS Audit cùng giao dịch
+PASS Xuất XLSX thật
+PASS Đọc Excel tiếng Việt dấu phẩy ngoặc kép
+PASS Validate Excel hợp lệ
+PASS Import vào SQL
+PASS Lỗi Excel từng dòng
+PASS Dashboard 3 khoa
+PASS Top sinh viên
+PASS Phân bố xếp loại
+PASS Lọc dữ liệu
+PASS Transaction Lab16 rollback
+Hoàn tất kiểm thử tổng hợp SQL, phân quyền, audit và Excel.

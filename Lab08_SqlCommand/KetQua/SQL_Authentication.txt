@@ -1,0 +1,3 @@
+PASS SQL Authentication: rows=24
+PASS UPDATE denied: 229; SELECT only
+PASS temporary user/login removed

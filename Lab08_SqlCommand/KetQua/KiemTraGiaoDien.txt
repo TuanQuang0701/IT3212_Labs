@@ -1,0 +1,13 @@
+﻿PASS Lab07_ADONET_Connection Form and SQL data capture
+PASS Lab08_SqlCommand Form and SQL data capture
+PASS Lab09_SearchPaging Form and SQL data capture
+PASS Lab10_DataSet Form and SQL data capture
+PASS Lab11_StoredProcedure Form and SQL data capture
+PASS Lab12_MasterDetail_Transaction Form and SQL data capture
+PASS Lab13_CrystalReport Form and SQL data capture
+PASS Lab13_CrystalReport CrystalReportViewer
+PASS Lab14_AdvancedReport Form and SQL data capture
+PASS Lab14_AdvancedReport CrystalReportViewer
+PASS Lab15_Validation_Deployment Form and SQL data capture
+PASS Lab16_QLSinhVien Form and SQL data capture
+PASS Lab16 Viewer role capture

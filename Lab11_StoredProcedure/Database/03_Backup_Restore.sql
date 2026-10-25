@@ -1,0 +1,23 @@
+﻿SET NOCOUNT ON;
+USE master;
+DECLARE @dir nvarchar(4000)=CONVERT(nvarchar(4000),SERVERPROPERTY('InstanceDefaultBackupPath'));
+DECLARE @data nvarchar(4000)=CONVERT(nvarchar(4000),SERVERPROPERTY('InstanceDefaultDataPath'));
+DECLARE @logs nvarchar(4000)=CONVERT(nvarchar(4000),SERVERPROPERTY('InstanceDefaultLogPath'));
+IF RIGHT(@dir,1)<>N'\' SET @dir+=N'\';
+IF RIGHT(@data,1)<>N'\' SET @data+=N'\';
+IF RIGHT(@logs,1)<>N'\' SET @logs+=N'\';
+DECLARE @file nvarchar(4000)=@dir+N'QLSinhVien_Lab_Verify.bak';
+IF DB_ID(N'QLSinhVien_Lab_Verify') IS NOT NULL THROW 50020,N'Database kiểm chứng đã tồn tại, không ghi đè.',1;
+BACKUP DATABASE QLSinhVien TO DISK=@file WITH INIT,CHECKSUM;
+RESTORE VERIFYONLY FROM DISK=@file WITH CHECKSUM;
+DECLARE @mdf nvarchar(4000)=@data+N'QLSinhVien_Lab_Verify.mdf',@ldf nvarchar(4000)=@logs+N'QLSinhVien_Lab_Verify_log.ldf';
+RESTORE DATABASE QLSinhVien_Lab_Verify FROM DISK=@file WITH MOVE N'QLSinhVien' TO @mdf,MOVE N'QLSinhVien_log' TO @ldf;
+EXEC(N'DECLARE @before int=(SELECT COUNT(*) FROM QLSinhVien_Lab_Verify.dbo.SinhVien);DELETE QLSinhVien_Lab_Verify.dbo.DangKy WHERE MaSV=''SV001'';DELETE QLSinhVien_Lab_Verify.dbo.SinhVien WHERE MaSV=''SV001'';SELECT @before AS TruocXoa,COUNT(*) AS SauXoa FROM QLSinhVien_Lab_Verify.dbo.SinhVien;');
+ALTER DATABASE QLSinhVien_Lab_Verify SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+RESTORE DATABASE QLSinhVien_Lab_Verify FROM DISK=@file WITH REPLACE,MOVE N'QLSinhVien' TO @mdf,MOVE N'QLSinhVien_log' TO @ldf;
+ALTER DATABASE QLSinhVien_Lab_Verify SET MULTI_USER;
+SELECT COUNT(*) AS SoSinhVienSauPhucHoi FROM QLSinhVien_Lab_Verify.dbo.SinhVien;
+SELECT MaSV,HoTen FROM QLSinhVien_Lab_Verify.dbo.SinhVien WHERE MaSV='SV001';
+-- Chỉ xóa database kiểm chứng vừa tạo bởi script này. QLSinhVien gốc được giữ nguyên.
+ALTER DATABASE QLSinhVien_Lab_Verify SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+DROP DATABASE QLSinhVien_Lab_Verify;

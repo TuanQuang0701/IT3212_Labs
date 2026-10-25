@@ -1,0 +1,17 @@
+﻿PASS Sinh viên hợp lệ
+PASS Trả nhiều lỗi cùng lúc
+PASS Biên điểm 0
+PASS Biên điểm 10
+PASS Chặn điểm âm
+PASS Chặn tuổi dưới 16
+PASS Chấp nhận tuổi 16
+PASS Tuổi trước sinh nhật
+PASS Tuổi đúng sinh nhật
+PASS BusinessException riêng
+PASS Ghi log UTF8
+PASS Dọn log quá 14 ngày
+PASS DPAPI ghi ciphertext
+PASS Đọc lại DPAPI cùng người dùng
+PASS Form kiểm tra hợp lệ không SQL
+PASS Form đọc cấu hình không SQL
+Hoàn tất kiểm tra ngoại tuyến. SQL, Crystal và máy sạch chưa được kiểm chứng.

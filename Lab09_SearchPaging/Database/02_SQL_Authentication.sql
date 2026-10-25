@@ -1,0 +1,6 @@
+﻿-- SQL Authentication đã được kiểm tra bằng tài khoản tạm và mật khẩu ngẫu nhiên.
+-- Xem Tests/SqlAuthentication/Program.cs (Lab07) và KetQua/SQL_Authentication.txt.
+-- Tài khoản thử chỉ được SELECT dbo.SinhVien, không được UPDATE; bị xóa sau kiểm thử.
+-- Để ứng dụng dùng tài khoản SQL riêng, quản trị viên tự tạo thông tin đăng nhập
+-- và cấp quyền trên các đối tượng ứng dụng cần; nhập connection string tại máy triển khai.
+-- Không lưu mật khẩu thật vào Git hoặc tài liệu.

@@ -1,0 +1,24 @@
+﻿PASS 9 sinh viên mẫu
+PASS 3 khoa mỗi khoa 3 sinh viên
+PASS Thêm và lưu CSV
+PASS CSV tiếng Việt dấu phẩy và ngoặc kép
+PASS Chặn trùng mã không phân biệt hoa thường
+PASS Chặn điểm trên 10
+PASS Chặn điểm âm
+PASS Sửa điểm 0 hợp lệ
+PASS Chặn họ tên rỗng
+PASS Chặn khoa không tồn tại
+PASS Chặn ngày sinh tương lai
+PASS Xóa lưu lại CSV
+PASS Xóa mã không tồn tại báo lỗi
+PASS Tổng tồn kho mẫu
+PASS Thêm sản phẩm và tính thành tiền
+PASS Tìm gần đúng tên
+PASS Sắp xếp giảm dần
+PASS Đổi tên danh mục cập nhật sản phẩm
+PASS Đổi tên node sản phẩm
+PASS Chặn danh mục trùng
+PASS Xóa danh mục xóa các sản phẩm con
+PASS CSV parser ô rỗng
+Hoàn tất 22 kiểm tra.
+PASS Designer đủ control

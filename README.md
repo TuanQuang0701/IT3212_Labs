@@ -1,27 +1,33 @@
-# IT3212 - Lập trình .NET
+﻿# IT3212 Lập trình NET
 
-Bài thực hành môn Lập trình .NET. Mỗi lab để trong một project riêng.
+Lê Tuấn Quang — 24000641 — DCCNTT15.C.1
 
-## Các bài đã làm
+Mỗi lab có project, README và báo cáo riêng. Mở IT3212_Labs.sln, chọn project làm Startup Project rồi Ctrl F5.
+Lab01–02 dùng .NET 10; Lab03 dùng .NET 8; Lab04–16 dùng .NET Framework 4.8.
+Lab07–16 dùng CSDL QLSinhVien trên SQL Server. Lab13, Lab14 và Lab16 cần Crystal Reports SP40 x64.
 
-- [Lab 01 - Console C#](Lab01_Console/README.md): 10 bài nhập xuất,
-  điều kiện, vòng lặp và xử lý ngoại lệ.
-- [Lab 02 - OOP cơ bản](Lab02_OOPBasics/README.md): lớp, constructor,
-  đóng gói và ứng dụng quản lý sinh viên trong bộ nhớ.
-- [Lab 03 - OOP nâng cao](Lab03_OOPAdvanced/README.md): kế thừa, đa hình,
-  lớp trừu tượng, interface và quản lý nhiều loại sinh viên.
-- [Lab 04 - Windows Forms cơ bản](Lab04_WinFormsBasic/README.md): các control,
-  Form sinh viên, máy tính, đăng nhập, BMI, học phần và sản phẩm.
-- [Lab 05 - Sự kiện và đa Form](Lab05_MultiForm/README.md): kiểm tra dữ liệu,
-  truyền dữ liệu giữa Form, menu MDI và dashboard.
+## Danh sách lab
 
-## Cách chạy
+- [Lab01_Console](Lab01_Console/README.md)
+- [Lab02_OOPBasics](Lab02_OOPBasics/README.md)
+- [Lab03_OOPAdvanced](Lab03_OOPAdvanced/README.md)
+- [Lab04_WinFormsBasic](Lab04_WinFormsBasic/README.md)
+- [Lab05_MultiForm](Lab05_MultiForm/README.md)
+- [Lab06_ThreeLayerMemory](Lab06_ThreeLayerMemory/README.md)
+- [Lab07_ADONET_Connection](Lab07_ADONET_Connection/README.md)
+- [Lab08_SqlCommand](Lab08_SqlCommand/README.md)
+- [Lab09_SearchPaging](Lab09_SearchPaging/README.md)
+- [Lab10_DataSet](Lab10_DataSet/README.md)
+- [Lab11_StoredProcedure](Lab11_StoredProcedure/README.md)
+- [Lab12_MasterDetail_Transaction](Lab12_MasterDetail_Transaction/README.md)
+- [Lab13_CrystalReport](Lab13_CrystalReport/README.md)
+- [Lab14_AdvancedReport](Lab14_AdvancedReport/README.md)
+- [Lab15_Validation_Deployment](Lab15_Validation_Deployment/README.md)
+- [Lab16_QLSinhVien](Lab16_QLSinhVien/README.md)
 
-Cài .NET SDK phù hợp với project (Lab01 và Lab02 dùng .NET 10).
-Lab03 dùng .NET 8, phù hợp Visual Studio 2022 hỗ trợ .NET 8.
-Lab04 dùng .NET Framework 4.8 và workload .NET desktop development.
-Lab05 cũng dùng .NET Framework 4.8, có Designer cho các Form.
-Mở `IT3212_Labs.sln` bằng Visual Studio, chọn project cần chạy làm
-Startup Project rồi nhấn Ctrl + F5.
+## Chạy các lab có CSDL
 
-Hướng dẫn chi tiết, dữ liệu thử và báo cáo nằm trong thư mục từng lab.
+Chạy Database/Lab07_QLSinhVien.sql của một lab để tạo CSDL và mẫu. Các lab dùng chung schema, không cần tạo nhiều database.
+Đổi Data Source trong App.config nếu instance khác .\SQLEXPRESS. Các project mặc định Windows Authentication.
+Đã có kiểm thử SQL thật, transaction, ràng buộc, SQL Authentication bằng tài khoản tạm, backup/restore trên bản sao, phân quyền và Excel.
+Kết quả nằm trong KetQua của từng lab. Chưa kiểm chứng trên máy sạch thứ hai hoặc máy in vật lý.
