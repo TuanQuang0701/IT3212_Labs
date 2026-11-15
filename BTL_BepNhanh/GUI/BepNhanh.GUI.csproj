@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net48</TargetFramework><LangVersion>latest</LangVersion><UseWindowsForms>true</UseWindowsForms><OutputType>WinExe</OutputType></PropertyGroup>
+ <ItemGroup><ProjectReference Include="../DTO/BepNhanh.DTO.csproj" /><ProjectReference Include="../BUS/BepNhanh.BUS.csproj" /></ItemGroup>
+  <ItemGroup>
+    <Compile Update="DangKyNhaHangForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="DangKyNhaHangForm.Designer.cs"><DependentUpon>DangKyNhaHangForm.cs</DependentUpon></Compile>
+    <Compile Update="DangNhapForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="DangNhapForm.Designer.cs"><DependentUpon>DangNhapForm.cs</DependentUpon></Compile>
+    <Compile Update="BangDieuKhienForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="BangDieuKhienForm.Designer.cs"><DependentUpon>BangDieuKhienForm.cs</DependentUpon></Compile>
+    <Compile Update="InputForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="InputForm.Designer.cs"><DependentUpon>InputForm.cs</DependentUpon></Compile>
+  </ItemGroup>
+</Project>

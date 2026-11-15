@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net48</TargetFramework><LangVersion>latest</LangVersion></PropertyGroup>
+ <ItemGroup><ProjectReference Include="../DTO/BepNhanh.DTO.csproj" /><ProjectReference Include="../DAL/BepNhanh.DAL.csproj" /></ItemGroup>
+</Project>

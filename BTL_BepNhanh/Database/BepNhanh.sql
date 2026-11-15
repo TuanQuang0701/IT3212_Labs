@@ -1,0 +1,60 @@
+IF DB_ID(N'BepNhanhBTL') IS NULL CREATE DATABASE BepNhanhBTL;
+GO
+USE BepNhanhBTL;
+GO
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET ARITHABORT ON;
+SET NUMERIC_ROUNDABORT OFF;
+SET XACT_ABORT ON;
+BEGIN TRAN;
+IF OBJECT_ID('dbo.NhaHang') IS NULL
+CREATE TABLE NhaHang(Id int IDENTITY PRIMARY KEY, Ten nvarchar(100) NOT NULL, DiaChi nvarchar(250) NOT NULL, HoatDong bit NOT NULL DEFAULT 1);
+IF OBJECT_ID('dbo.NguoiDung') IS NULL
+CREATE TABLE NguoiDung(Id int IDENTITY PRIMARY KEY, TenDangNhap nvarchar(40) NOT NULL UNIQUE, HoTen nvarchar(100) NOT NULL,
+ VaiTro varchar(12) NOT NULL CHECK(VaiTro IN ('CUSTOMER','RESTAURANT','ADMIN')), NhaHangId int NULL REFERENCES NhaHang(Id),
+ Salt binary(16) NOT NULL, MatKhau binary(32) NOT NULL, HoatDong bit NOT NULL DEFAULT 1,
+ CHECK((VaiTro='RESTAURANT' AND NhaHangId IS NOT NULL) OR (VaiTro<>'RESTAURANT' AND NhaHangId IS NULL)));
+IF OBJECT_ID('dbo.HoSoNhaHang') IS NULL
+CREATE TABLE dbo.HoSoNhaHang(
+ NguoiDungId int PRIMARY KEY REFERENCES dbo.NguoiDung(Id),
+ DienThoai nvarchar(20) NOT NULL,
+ TrangThai varchar(10) NOT NULL DEFAULT 'PENDING' CHECK(TrangThai IN ('PENDING','APPROVED','REJECTED')),
+ GuiLuc datetime2 NOT NULL DEFAULT SYSDATETIME(),
+ DuyetLuc datetime2 NULL,
+ NguoiDuyetId int NULL REFERENCES dbo.NguoiDung(Id),
+ LyDo nvarchar(250) NULL);
+IF OBJECT_ID('dbo.MonAn') IS NULL
+CREATE TABLE MonAn(Id int IDENTITY PRIMARY KEY, NhaHangId int NOT NULL REFERENCES NhaHang(Id), Ten nvarchar(100) NOT NULL,
+ DanhMuc nvarchar(60) NOT NULL, Gia decimal(12,0) NOT NULL CHECK(Gia>0), ConMon bit NOT NULL DEFAULT 1, UNIQUE(Id,NhaHangId));
+IF OBJECT_ID('dbo.DonHang') IS NULL
+CREATE TABLE DonHang(Id int IDENTITY PRIMARY KEY, KhachId int NOT NULL REFERENCES NguoiDung(Id), NhaHangId int NOT NULL REFERENCES NhaHang(Id),
+ NguoiNhan nvarchar(100) NOT NULL, DienThoai nvarchar(20) NOT NULL, DiaChi nvarchar(250) NOT NULL, GhiChu nvarchar(250) NOT NULL DEFAULT N'',
+ TongTien decimal(16,0) NOT NULL CHECK(TongTien>0), TaoLuc datetime2 NOT NULL DEFAULT SYSDATETIME(), GiaoLuc datetime2 NULL,
+ TrangThai varchar(12) NOT NULL CHECK(TrangThai IN ('NEW','ACCEPTED','PREPARING','READY','DELIVERING','DELIVERED','CANCELLED','FAILED')),
+ UNIQUE(Id,NhaHangId));
+IF OBJECT_ID('dbo.ChiTietDon') IS NULL
+CREATE TABLE ChiTietDon(DonId int NOT NULL, MonId int NOT NULL, NhaHangId int NOT NULL,
+ TenMon nvarchar(100) NOT NULL, DonGia decimal(12,0) NOT NULL CHECK(DonGia>0), SoLuong int NOT NULL CHECK(SoLuong BETWEEN 1 AND 99),
+ PRIMARY KEY(DonId,MonId), FOREIGN KEY(DonId,NhaHangId) REFERENCES DonHang(Id,NhaHangId),
+ FOREIGN KEY(MonId,NhaHangId) REFERENCES MonAn(Id,NhaHangId));
+IF OBJECT_ID('dbo.LichSuDon') IS NULL
+CREATE TABLE LichSuDon(Id int IDENTITY PRIMARY KEY, DonId int NOT NULL REFERENCES DonHang(Id), NguoiDungId int NOT NULL REFERENCES NguoiDung(Id),
+ TuTrangThai varchar(12) NULL, DenTrangThai varchar(12) NOT NULL, SuKien nvarchar(250) NOT NULL, ThoiDiem datetime2 NOT NULL DEFAULT SYSDATETIME());
+IF OBJECT_ID('dbo.DanhGia') IS NULL
+CREATE TABLE DanhGia(DonId int PRIMARY KEY REFERENCES DonHang(Id), Sao tinyint NOT NULL CHECK(Sao BETWEEN 1 AND 5), NoiDung nvarchar(250) NOT NULL);
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='IX_DonHang_Khach')
+CREATE INDEX IX_DonHang_Khach ON DonHang(KhachId,Id);
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='IX_DonHang_NhaHang')
+CREATE INDEX IX_DonHang_NhaHang ON DonHang(NhaHangId,Id);
+COMMIT;
+GO
+
+SET XACT_ABORT ON;
+BEGIN TRAN;
+IF NOT EXISTS(SELECT 1 FROM NguoiDung WHERE TenDangNhap=N'admin') INSERT NguoiDung(TenDangNhap,HoTen,VaiTro,NhaHangId,Salt,MatKhau) VALUES(N'admin',N'Quản trị demo','ADMIN',NULL,0x159c0dfe49778aecfc6ef2f8a017cd09,0xadff3b43f9d473e9873deb48f2e0cf530148554648d6763d2a5ac1c0c5c3a719);
+COMMIT;
+GO

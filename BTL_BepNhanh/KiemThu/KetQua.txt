@@ -1,0 +1,22 @@
+PASS authenticate roles
+PASS reject wrong password
+PASS pending restaurant cannot enter dashboard
+PASS customer cannot approve restaurant
+PASS admin sees submitted application
+PASS pending restaurant hidden from customers
+PASS application cannot be approved twice
+PASS customer orders from newly approved restaurant
+PASS rejected restaurant cannot enter dashboard
+ORDER=1
+PASS customer cannot view another customer's order
+PASS restaurant cannot accept another restaurant's order
+PASS customer cannot cancel accepted order
+PASS restaurant cannot dispatch before ready
+PASS admin cannot update delivery
+PASS other restaurant cannot dispatch
+PASS other restaurant cannot complete delivery
+PASS order history through rating
+PASS order detail retained
+PASS delivered order counted as revenue
+ORDER=2
+PASS cancellation recorded

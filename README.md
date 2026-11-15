@@ -31,3 +31,7 @@ Chạy Database/Lab07_QLSinhVien.sql của một lab để tạo CSDL và mẫu.
 Đổi Data Source trong App.config nếu instance khác .\SQLEXPRESS. Các project mặc định Windows Authentication.
 Đã có kiểm thử SQL thật, transaction, ràng buộc, SQL Authentication bằng tài khoản tạm, backup/restore trên bản sao, phân quyền và Excel.
 Kết quả nằm trong KetQua của từng lab. Chưa kiểm chứng trên máy sạch thứ hai hoặc máy in vật lý.
+
+## Bài tập lớn
+
+- [Bếp Nhanh — Quản lý đặt đồ ăn và giao hàng](BTL_BepNhanh/README.md)
