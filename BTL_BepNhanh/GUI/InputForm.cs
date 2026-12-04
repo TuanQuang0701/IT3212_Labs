@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace BepNhanh.GUI
 {
-    public sealed partial class InputForm : Form
+    public sealed partial class InputForm : UngDungForm
     {
         public InputForm()
         {

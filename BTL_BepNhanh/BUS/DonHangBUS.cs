@@ -7,12 +7,12 @@ using BepNhanh.DTO;
 
 namespace BepNhanh.BUS
 {
-    public sealed class DonHangBUS
+    public sealed class DonHangBUS : IDonHangBUS
     {
-        private readonly DonHangDAL data=new DonHangDAL();
+        private readonly IDonHangDAL data=new DonHangDAL();
         public static readonly string[] States={"NEW","ACCEPTED","PREPARING","READY","DELIVERING","DELIVERED","CANCELLED","FAILED"};
 
-        private static void Check(TaiKhoan user) => TaiKhoanBUS.Require(user,"CUSTOMER","RESTAURANT","ADMIN");
+        private static void Check(TaiKhoan user) => TaiKhoanBUS.Require(user,"CUSTOMER","RESTAURANT");
         public DataTable List(TaiKhoan user,string status) { Check(user); return data.List(user,status); }
         public DataTable Detail(TaiKhoan user,int id,bool history) { Check(user); return data.Detail(user,id,history); }
 
@@ -60,9 +60,11 @@ namespace BepNhanh.BUS
 
         public DataTable Revenue(TaiKhoan user,DateTime from,DateTime to)
         {
-            TaiKhoanBUS.Require(user,"ADMIN","RESTAURANT");
+            TaiKhoanBUS.Require(user,"RESTAURANT");
             if (from.Date>to.Date) throw new InvalidOperationException("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
-            return data.Revenue(user.NhaHangId,from.Date,to.Date.AddDays(1));
+            var result=data.Revenue(user.NhaHangId,from.Date,to.Date.AddDays(1));
+            NhatKyDAL.Record("Xem doanh thu","Nhà hàng #"+user.NhaHangId,"Khoảng "+from.ToString("dd/MM/yyyy")+" - "+to.ToString("dd/MM/yyyy"),true);
+            return result;
         }
     }
 }

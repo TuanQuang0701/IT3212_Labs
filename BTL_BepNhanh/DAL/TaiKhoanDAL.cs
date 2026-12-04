@@ -3,8 +3,12 @@ using System.Data;
 
 namespace BepNhanh.DAL
 {
-    public sealed class TaiKhoanDAL
+    public sealed class TaiKhoanDAL : ITaiKhoanDAL
     {
+        public static bool IsActive(BepNhanh.DTO.TaiKhoan user) =>
+            SqlStore.Read("SELECT Id FROM NguoiDung WHERE Id=@p0 AND HoatDong=1 AND VaiTro=@p1 AND ISNULL(NhaHangId,0)=@p2 AND NOT EXISTS (SELECT 1 FROM HoSoNhaHang h WHERE h.NguoiDungId=NguoiDung.Id AND h.TrangThai<>'APPROVED')",
+                user.Id,user.VaiTro,user.NhaHangId).Rows.Count > 0;
+
         public DataRow Find(string username)
         {
             var result = SqlStore.Read("SELECT u.*, h.TrangThai AS TrangThaiHoSo, h.LyDo FROM NguoiDung u LEFT JOIN HoSoNhaHang h ON h.NguoiDungId=u.Id WHERE u.TenDangNhap=@p0", username);
@@ -22,7 +26,7 @@ namespace BepNhanh.DAL
 
                 return Convert.ToInt32(SqlStore.Value(c,t,
                     @"INSERT NguoiDung(TenDangNhap,HoTen,VaiTro,NhaHangId,Salt,MatKhau)
-                      OUTPUT INSERTED.Id VALUES(@p0,@p1,@p2,@p3,@p4,@p5)",username,name,role,restaurant,salt,hash));
+                      VALUES(@p0,@p1,@p2,@p3,@p4,@p5); SELECT CONVERT(int,SCOPE_IDENTITY());",username,name,role,restaurant,salt,hash));
             });
         }
 
@@ -32,10 +36,10 @@ namespace BepNhanh.DAL
             return SqlStore.Transaction((c, t) =>
             {
                 int restaurantId = Convert.ToInt32(SqlStore.Value(c, t,
-                    "INSERT NhaHang(Ten,DiaChi,HoatDong) OUTPUT INSERTED.Id VALUES(@p0,@p1,0)", restaurant, address));
+                    "INSERT NhaHang(Ten,DiaChi,HoatDong) VALUES(@p0,@p1,0); SELECT CONVERT(int,SCOPE_IDENTITY());", restaurant, address));
                 int accountId = Convert.ToInt32(SqlStore.Value(c, t,
                     @"INSERT NguoiDung(TenDangNhap,HoTen,VaiTro,NhaHangId,Salt,MatKhau)
-                      OUTPUT INSERTED.Id VALUES(@p0,@p1,'RESTAURANT',@p2,@p3,@p4)",
+                      VALUES(@p0,@p1,'RESTAURANT',@p2,@p3,@p4); SELECT CONVERT(int,SCOPE_IDENTITY());",
                     username, name, restaurantId, salt, hash));
                 SqlStore.Write(c, t, "INSERT HoSoNhaHang(NguoiDungId,DienThoai) VALUES(@p0,@p1)", accountId, phone);
                 return accountId;

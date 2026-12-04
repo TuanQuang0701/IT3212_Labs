@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
  <PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion></PropertyGroup>
  <ItemGroup><ProjectReference Include="../BUS/BepNhanh.BUS.csproj" /><ProjectReference Include="../DTO/BepNhanh.DTO.csproj" /></ItemGroup>
-</Project>
+<ItemGroup><Compile Remove="OfflineCheck.cs" /><Compile Remove="VerifyEvidence.cs" /><Compile Remove="SqlProof.cs" /></ItemGroup></Project>

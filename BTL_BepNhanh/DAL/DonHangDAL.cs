@@ -7,7 +7,7 @@ using BepNhanh.DTO;
 
 namespace BepNhanh.DAL
 {
-    public sealed class DonHangDAL
+    public sealed class DonHangDAL : IDonHangDAL
     {
         private const string Scope = @"(@p0='ADMIN' OR (@p0='CUSTOMER' AND d.KhachId=@p1)
           OR (@p0='RESTAURANT' AND d.NhaHangId=@p2))";
@@ -34,7 +34,7 @@ namespace BepNhanh.DAL
             var items = new List<DongGio>();
             foreach (var line in lines.OrderBy(l=>l.MonId))
             {
-                var table=SqlStore.Read(c,t,"SELECT Ten,Gia FROM MonAn WITH(HOLDLOCK) WHERE Id=@p0 AND NhaHangId=@p1 AND ConMon=1",line.MonId,restaurant);
+                var table=SqlStore.Read(c,t,"SELECT Ten,Gia,TyLeHoaHong FROM MonAn WITH(HOLDLOCK) WHERE Id=@p0 AND NhaHangId=@p1 AND ConMon=1",line.MonId,restaurant);
                 if (table.Rows.Count==0) throw new InvalidOperationException("Có món đã hết hoặc không thuộc nhà hàng.");
                 var item=table.Rows[0];
                 if ((decimal)item["Gia"]!=line.Gia)
@@ -42,9 +42,9 @@ namespace BepNhanh.DAL
                 items.Add(new DongGio { MonId=line.MonId, Ten=(string)item["Ten"], Gia=(decimal)item["Gia"], SoLuong=line.SoLuong });
             }
             int id=Convert.ToInt32(SqlStore.Value(c,t,@"INSERT DonHang(KhachId,NhaHangId,NguoiNhan,DienThoai,DiaChi,GhiChu,TongTien,TrangThai)
-              OUTPUT INSERTED.Id VALUES(@p0,@p1,@p2,@p3,@p4,@p5,@p6,'NEW')",user.Id,restaurant,name,phone,address,note,items.Sum(i=>i.ThanhTien)));
+              VALUES(@p0,@p1,@p2,@p3,@p4,@p5,@p6,'NEW'); SELECT CONVERT(int,SCOPE_IDENTITY());",user.Id,restaurant,name,phone,address,note,items.Sum(i=>i.ThanhTien)));
             foreach (var item in items)
-                SqlStore.Write(c,t,"INSERT ChiTietDon VALUES(@p0,@p1,@p2,@p3,@p4,@p5)",id,item.MonId,restaurant,item.Ten,item.Gia,item.SoLuong);
+                SqlStore.Write(c,t,"INSERT ChiTietDon(DonId,MonId,NhaHangId,TenMon,DonGia,SoLuong,TyLeHoaHong) SELECT @p0,@p1,@p2,@p3,@p4,@p5,TyLeHoaHong FROM MonAn WHERE Id=@p1 AND NhaHangId=@p2",id,item.MonId,restaurant,item.Ten,item.Gia,item.SoLuong);
             Log(c,t,id,user.Id,null,"NEW","Đặt đơn COD");
             return id;
         });
@@ -58,6 +58,8 @@ namespace BepNhanh.DAL
 
         private static void Log(SqlConnection c, SqlTransaction t, int id, int actor, string before, string after, string note)
         {
+            SqlStore.Write(c,t,"INSERT NhatKyNghiepVu(NguoiDungId,NghiepVu,DoiTuong,NoiDung,KetQua) VALUES(@p0,N'Xử lý đơn',@p1,@p2,N'Thành công')",
+                actor,"Đơn #"+id,(before??"Khởi tạo")+" -> "+after+": "+note);
             SqlStore.Write(c,t,@"INSERT LichSuDon(DonId,NguoiDungId,TuTrangThai,DenTrangThai,SuKien) VALUES(@p0,@p1,@p2,@p3,@p4)",
                 id,actor,before,after,note);
         }
@@ -87,10 +89,20 @@ namespace BepNhanh.DAL
             return true;
         });
 
-        public DataTable Revenue(int restaurant, DateTime from, DateTime until) => SqlStore.Read(
-            @"SELECT CONVERT(date,d.GiaoLuc) AS [Ngày giao], n.Ten AS [Nhà hàng], COUNT(*) AS [Số đơn], SUM(d.TongTien) AS [Doanh thu]
-              FROM DonHang d JOIN NhaHang n ON n.Id=d.NhaHangId
-              WHERE d.TrangThai='DELIVERED' AND d.GiaoLuc>=@p0 AND d.GiaoLuc<@p1 AND (@p2=0 OR d.NhaHangId=@p2)
-              GROUP BY CONVERT(date,d.GiaoLuc),n.Id,n.Ten ORDER BY [Ngày giao],n.Ten",from,until,restaurant);
+        public DataTable Revenue(int restaurant, DateTime from, DateTime until)
+        {
+            using (var connection = SqlStore.Open())
+            using (var command = new SqlCommand("dbo.usp_BaoCaoDoanhThu", connection))
+            using (var adapter = new SqlDataAdapter(command))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.Add("@NhaHangId", SqlDbType.Int).Value = restaurant;
+                command.Parameters.Add("@TuNgay", SqlDbType.DateTime2).Value = from;
+                command.Parameters.Add("@DenTruocNgay", SqlDbType.DateTime2).Value = until;
+                var table = new DataTable();
+                adapter.Fill(table);
+                return table;
+            }
+        }
     }
 }

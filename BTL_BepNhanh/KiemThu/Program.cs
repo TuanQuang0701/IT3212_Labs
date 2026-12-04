@@ -35,10 +35,20 @@ internal static class Program
             var food=menu.Menu(customer,restaurant.NhaHangId,"").Rows[0];
             var cart=new[]{new DongGio {MonId=(int)food["Mã"], Gia=(decimal)food["Đơn giá"], SoLuong=2}};
             int seedRestaurantId=restaurant.NhaHangId;
+            const string disposableDish = "Món kiểm thử CRUD";
+            menu.SaveMenu(restaurant,0,disposableDish,"Kiểm thử",40000m,true);
+            var created=menu.Menu(restaurant,seedRestaurantId,disposableDish).Rows[0];
+            int dishId=(int)created["Mã"];
+            menu.SaveMenu(restaurant,dishId,disposableDish,"Kiểm thử",45000m,true);
+            Verify((decimal)menu.Menu(restaurant,seedRestaurantId,disposableDish).Rows[0]["Đơn giá"]==45000m,"create, read and update dish");
+            Reject(()=>menu.DeleteMenu(customer,dishId),"customer cannot delete menu items");
+            Reject(()=>menu.DeleteMenu(otherRestaurant,dishId),"restaurant cannot delete another restaurant's dish");
+            menu.DeleteMenu(restaurant,dishId);
+            Verify(menu.Menu(restaurant,seedRestaurantId,disposableDish).Rows.Count==0,"delete unused dish");
             Func<int> place=()=>orders.Place(customer,seedRestaurantId,cart,"Kiểm thử BTL","0912345678","15 Nguyễn Trãi","Tự động");
             if(Environment.GetEnvironmentVariable("BEP_VERIFY")=="seed")
             {
-                Verify(orders.List(admin,"").Rows.Count==0,"clean demo database");
+                Verify(orders.List(customer,"").Rows.Count==0,"clean demo database");
                 return 0;
             }
             string suffix=Guid.NewGuid().ToString("N").Substring(0,12);
@@ -80,11 +90,31 @@ internal static class Program
             orders.Rate(customer,id,5,"Tốt");
             Verify(orders.Detail(customer,id,true).Rows.Count==7,"order history through rating");
             Verify(orders.Detail(customer,id,false).Rows.Count==1,"order detail retained");
-            Verify(orders.Revenue(admin,DateTime.Today,DateTime.Today).Rows.Count>0,"delivered order counted as revenue");
+            Verify(orders.Revenue(restaurant,DateTime.Today,DateTime.Today).Rows.Count>0,"delivered order counted as revenue");
+            Reject(()=>orders.Revenue(admin,DateTime.Today,DateTime.Today),"admin cannot inspect restaurant revenue");
+            Reject(()=>orders.List(admin,""),"admin cannot inspect order financial totals");
+            var operation=new VanHanhBUS();
+            Reject(()=>operation.Kitchen(admin),"admin cannot enter kitchen");
+            Reject(()=>operation.Logs(customer,DateTime.Today,DateTime.Today,""),"customer cannot read audit log");
+            Verify(operation.Commission(admin,DateTime.Today,DateTime.Today).Rows.Count>0,"platform commission available");
+            Verify(operation.Logs(admin,DateTime.Today,DateTime.Today,"").Rows.Count>0,"business actions audited");
+            Verify(operation.Kitchen(otherRestaurant).Select("[Mã đơn] = "+id).Length==0,"kitchen scoped to own restaurant");
+            Verify((decimal)orders.Revenue(restaurant,DateTime.Today,DateTime.Today).Rows[0]["Hoa hồng"]==4500m,"commission recorded at purchase");
+            Reject(()=>menu.DeleteMenu(restaurant,(int)item["Mã"]),"used dish cannot be deleted");
+            menu.SaveMenu(restaurant,(int)item["Mã"],"Món kiểm thử đổi giá","Món chính",60000m,true);
+            Verify((decimal)orders.Detail(customer,id,false).Rows[0]["Đơn giá"]==45000m,"order price snapshot survives menu update");
+            Reject(()=>orders.Place(customer,restaurant.NhaHangId,new[]{new DongGio {MonId=(int)item["Mã"],Gia=45000m,SoLuong=1}},"Khách thử","0912345678","Hà Nội",""),"stale cart price rejected");
+            Func<int> extra=()=>orders.Place(customer,restaurant.NhaHangId,new[]{new DongGio {MonId=(int)item["Mã"],Gia=60000m,SoLuong=1}},"Khách thử","0912345678","Hà Nội","");
+            int ownCancelled=extra();orders.Change(customer,ownCancelled,"CANCELLED","Khách hủy");
+            int failed=extra();
+            foreach(var next in new[]{"ACCEPTED","PREPARING","READY","DELIVERING","FAILED"})orders.Change(restaurant,failed,next,"Giao thử thất bại");
+            Verify((decimal)orders.Revenue(restaurant,DateTime.Today,DateTime.Today).Rows[0]["Doanh thu"]==45000m,"cancelled and failed orders excluded from revenue");
             int cancelled=place();
             Console.WriteLine("ORDER="+cancelled);
             orders.Change(customer,cancelled,"CANCELLED","Hủy kiểm thử");
             Verify(orders.Detail(customer,cancelled,true).Rows.Count==2,"cancellation recorded");
+            accounts.Enable(admin,application,false);
+            Reject(()=>orders.List(restaurant,""),"locked restaurant session denied on next operation");
             return 0;
         }
         catch(Exception e){Console.Error.WriteLine(e);return 1;}

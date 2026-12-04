@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><TargetFramework>net48</TargetFramework><LangVersion>latest</LangVersion><UseWindowsForms>true</UseWindowsForms><OutputType>WinExe</OutputType></PropertyGroup>
+ <PropertyGroup><TargetFramework>net48</TargetFramework><LangVersion>latest</LangVersion><UseWindowsForms>true</UseWindowsForms><OutputType>WinExe</OutputType><Prefer32Bit>false</Prefer32Bit></PropertyGroup>
  <ItemGroup><ProjectReference Include="../DTO/BepNhanh.DTO.csproj" /><ProjectReference Include="../BUS/BepNhanh.BUS.csproj" /></ItemGroup>
   <ItemGroup>
     <Compile Update="DangKyNhaHangForm.cs"><SubType>Form</SubType></Compile>
@@ -10,5 +10,9 @@
     <Compile Update="BangDieuKhienForm.Designer.cs"><DependentUpon>BangDieuKhienForm.cs</DependentUpon></Compile>
     <Compile Update="InputForm.cs"><SubType>Form</SubType></Compile>
     <Compile Update="InputForm.Designer.cs"><DependentUpon>InputForm.cs</DependentUpon></Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <None Update="Reports/DoanhThuTemplate.rpt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

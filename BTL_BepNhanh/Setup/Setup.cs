@@ -88,8 +88,13 @@ internal static class Setup
             settings.Save(config);
 
             Directory.CreateDirectory(location);
-            foreach (string source in Directory.GetFiles(staged))
-                File.Copy(source, Path.Combine(location, Path.GetFileName(source)), true);
+            foreach (string source in Directory.GetFiles(staged, "*", SearchOption.AllDirectories))
+            {
+                string relative = source.Substring(staged.Length).TrimStart(Path.DirectorySeparatorChar);
+                string destination = Path.Combine(location, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                File.Copy(source, destination, true);
+            }
 
             string exe = Path.Combine(location, AppExe);
             shortcutCreated = false;
@@ -118,18 +123,13 @@ internal static class Setup
             using (var sql = new SqlConnection(server.ConnectionString))
             {
                 sql.Open();
-                using (var check = new SqlCommand("SELECT OBJECT_ID(N'BepNhanhBTL.dbo.HoSoNhaHang', N'U')", sql))
-                {
-                    if (check.ExecuteScalar() == DBNull.Value)
-                    {
-                        string[] batches = Regex.Split(File.ReadAllText(script, Encoding.UTF8),
-                            @"^[ \t]*GO[ \t]*\r?$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
-                        foreach (string batch in batches)
-                            if (!String.IsNullOrWhiteSpace(batch))
-                                using (var command = new SqlCommand(batch, sql))
-                                    command.ExecuteNonQuery();
-                    }
-                }
+                // The script also upgrades existing databases without deleting their data.
+                string[] batches = Regex.Split(File.ReadAllText(script, Encoding.UTF8),
+                    @"^[ \t]*GO[ \t]*\r?$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+                foreach (string batch in batches)
+                    if (!String.IsNullOrWhiteSpace(batch))
+                        using (var command = new SqlCommand(batch, sql))
+                            command.ExecuteNonQuery();
             }
 
             using (var sql = new SqlConnection(connection.ConnectionString))

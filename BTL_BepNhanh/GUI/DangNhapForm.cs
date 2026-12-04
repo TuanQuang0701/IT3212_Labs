@@ -4,7 +4,7 @@ using BepNhanh.DTO;
 
 namespace BepNhanh.GUI
 {
-    public sealed partial class DangNhapForm : Form
+    public sealed partial class DangNhapForm : UngDungForm
     {
         public TaiKhoan User { get; private set; }
 

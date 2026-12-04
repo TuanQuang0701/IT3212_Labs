@@ -9,11 +9,11 @@ using BepNhanh.DTO;
 
 namespace BepNhanh.GUI
 {
-    public sealed partial class BangDieuKhienForm : Form
+    public sealed partial class BangDieuKhienForm : UngDungForm
     {
         private readonly TaiKhoan user;
-        private readonly ThucDonBUS menu=new ThucDonBUS();
-        private readonly DonHangBUS orders=new DonHangBUS();
+        private readonly IThucDonBUS menu=new ThucDonBUS();
+        private readonly IDonHangBUS orders=new DonHangBUS();
         private readonly TaiKhoanBUS accounts=new TaiKhoanBUS();
         private readonly List<DongGio> cart=new List<DongGio>();
         private int cartRestaurant;
@@ -43,21 +43,27 @@ namespace BepNhanh.GUI
         private void ConfigureTabs()
         {
             tabs.TabPages.Clear();
+            bool isCustomer=user.VaiTro=="CUSTOMER";
+            bool isRestaurant=user.VaiTro=="RESTAURANT";
+            btnHuyDon.Visible=isCustomer;btnDanhGia.Visible=isCustomer;
+            btnNhanDon.Visible=isRestaurant;btnTuChoi.Visible=isRestaurant;
+            btnChuanBi.Visible=false;btnSanSang.Visible=false;
+            btnBatDauGiao.Visible=isRestaurant;btnDaGiao.Visible=isRestaurant;btnGiaoThatBai.Visible=isRestaurant;
             if (user.VaiTro == "CUSTOMER") tabs.TabPages.Add(tabCustomer);
             tabOrders.Text = user.VaiTro == "CUSTOMER" ? "Đơn của tôi" : "Đơn hàng";
-            tabs.TabPages.Add(tabOrders);
-            if (user.VaiTro == "RESTAURANT") tabs.TabPages.Add(tabMenu);
-            if (user.VaiTro == "ADMIN") tabs.TabPages.AddRange(new[] { tabApplications, tabRestaurants, tabAccounts });
-            if (user.VaiTro == "ADMIN" || user.VaiTro == "RESTAURANT") tabs.TabPages.Add(tabRevenue);
+            if(user.VaiTro!="ADMIN") tabs.TabPages.Add(tabOrders);
+            if (user.VaiTro == "RESTAURANT") tabs.TabPages.AddRange(new[]{tabMenu,tabKitchen});
+            if (user.VaiTro == "ADMIN") tabs.TabPages.AddRange(new[] { tabApplications, tabRestaurants, tabAccounts,tabLogs,tabCommission });
+            if (user.VaiTro == "RESTAURANT") tabs.TabPages.Add(tabRevenue);
         }
 
         private void Build()
         {
             if(user.VaiTro=="CUSTOMER") CustomerMenu();
-            AddOrders();
-            if(user.VaiTro=="RESTAURANT") RestaurantMenu();
-            if(user.VaiTro=="ADMIN") { Applications();Restaurants();Accounts(); }
-            if(user.VaiTro=="ADMIN" || user.VaiTro=="RESTAURANT") Revenue();
+            if(user.VaiTro!="ADMIN") AddOrders();
+            if(user.VaiTro=="RESTAURANT") { RestaurantMenu();Kitchen(); }
+            if(user.VaiTro=="ADMIN") { Applications();Restaurants();Accounts();AdminOperations(); }
+            if(user.VaiTro=="RESTAURANT") Revenue();
         }
 
         private static void Bind(Button button, Action action)
@@ -177,7 +183,7 @@ namespace BepNhanh.GUI
             if(user.VaiTro=="RESTAURANT")
             {
                 Change(btnNhanDon,"Nhận đơn","ACCEPTED",false);Change(btnTuChoi,"Từ chối","CANCELLED",true);
-                Change(btnChuanBi,"Chuẩn bị","PREPARING",false);Change(btnSanSang,"Sẵn sàng giao","READY",false);
+
                 Change(btnBatDauGiao,"Bắt đầu giao","DELIVERING",false);
                 Change(btnDaGiao,"Đã giao","DELIVERED",false);
                 Change(btnGiaoThatBai,"Giao thất bại","FAILED",true);
@@ -220,6 +226,14 @@ namespace BepNhanh.GUI
             };
             Bind(btnThemMon,()=>edit(null));
             Bind(btnSuaMon,()=>edit(Ui.Row(gridMenu)));
+            Bind(btnXoaMon, () =>
+            {
+                var row = Ui.Row(gridMenu);
+                if (MessageBox.Show(this, "Xóa món " + row["Món"] + " khỏi thực đơn?", "Xóa món",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                menu.DeleteMenu(user, (int)row["Mã"]);
+                reload();
+            });
             Bind(btnTaiThucDon,reload);
             reload();
         }
@@ -296,7 +310,53 @@ namespace BepNhanh.GUI
                 var results=orders.Revenue(user,from.Value,to.Value);
                 gridRevenue.DataSource=results;total.Text="Tổng COD đã giao: "+results.Rows.Cast<DataRow>().Sum(row=>(decimal)row["Doanh thu"]).ToString("N0")+" đ";
             };
+            Bind(btnXemCrystal,()=>{reload();CrystalRevenueReport.Preview((DataTable)gridRevenue.DataSource);});
+            Bind(btnXuatDoanhThu, () =>
+            {
+                reload();
+                var results = (DataTable)gridRevenue.DataSource;
+                if (results.Rows.Count == 0)
+                {
+                    MessageBox.Show(this, "Không có đơn đã giao trong khoảng ngày đã chọn.", "Doanh thu");
+                    return;
+                }
+                using (var dialog = new SaveFileDialog
+                {
+                    Filter = "Tệp PDF (*.pdf)|*.pdf",
+                    FileName = "BepNhanh_DoanhThu.pdf"
+                })
+                {
+                    if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                    CrystalRevenueReport.Export(results, dialog.FileName);
+                    MessageBox.Show(this, "Đã lưu báo cáo doanh thu.", "Doanh thu");
+                }
+            });
             Bind(btnXemDoanhThu,reload);reload();
+        }
+
+
+        private void Kitchen()
+        {
+            var service=new VanHanhBUS();
+            Action reload=()=>gridKitchen.DataSource=service.Kitchen(user);
+            Bind(btnBepTai,reload);
+            Bind(btnBepBatDau,()=>{orders.Change(user,(int)Ui.Row(gridKitchen)["Mã đơn"],"PREPARING","Bếp bắt đầu chế biến");reload();});
+            Bind(btnBepXong,()=>{orders.Change(user,(int)Ui.Row(gridKitchen)["Mã đơn"],"READY","Bếp hoàn tất chế biến");reload();});
+            gridKitchen.SelectionChanged+=(s,e)=>{
+                var row=(gridKitchen.CurrentRow?.DataBoundItem as DataRowView)?.Row;
+                btnBepBatDau.Enabled=(string)row?["Trạng thái"]=="ACCEPTED";
+                btnBepXong.Enabled=(string)row?["Trạng thái"]=="PREPARING";
+            };
+            reload();
+        }
+        private void AdminOperations()
+        {
+            var service=new VanHanhBUS();
+            logFrom.Value=DateTime.Today.AddDays(-30);
+            feeFrom.Value=DateTime.Today.AddDays(-30);
+            Action logs=()=>gridLogs.DataSource=service.Logs(user,logFrom.Value,logTo.Value,logKeyword.Text);
+            Action fees=()=>gridCommission.DataSource=service.Commission(user,feeFrom.Value,feeTo.Value);
+            Bind(btnLogTai,logs);Bind(btnFeeTai,fees);logs();fees();
         }
 
         private void ShowTable(string title,DataTable data)

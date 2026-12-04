@@ -7,7 +7,7 @@ namespace BepNhanh.BUS
 {
     public sealed class TaiKhoanBUS
     {
-        private readonly TaiKhoanDAL data = new TaiKhoanDAL();
+        private readonly ITaiKhoanDAL data = new TaiKhoanDAL();
 
         internal static string Text(string value, int max, string label, bool required = true)
         {
@@ -21,9 +21,8 @@ namespace BepNhanh.BUS
         {
             if (user==null || Array.IndexOf(roles,user.VaiTro)<0)
                 throw new InvalidOperationException("Tài khoản không có quyền thực hiện.");
-            var current = SqlStore.Read("SELECT Id FROM NguoiDung WHERE Id=@p0 AND HoatDong=1 AND VaiTro=@p1 AND ISNULL(NhaHangId,0)=@p2 AND NOT EXISTS (SELECT 1 FROM HoSoNhaHang h WHERE h.NguoiDungId=NguoiDung.Id AND h.TrangThai<>'APPROVED')",
-                user.Id,user.VaiTro,user.NhaHangId);
-            if (current.Rows.Count==0) throw new InvalidOperationException("Phiên đăng nhập không còn hiệu lực.");
+            if (!TaiKhoanDAL.IsActive(user)) throw new InvalidOperationException("Phiên đăng nhập không còn hiệu lực.");
+            SqlStore.ActorId.Value = user.Id;
         }
 
         private static byte[] Hash(string password, byte[] salt)
@@ -34,6 +33,7 @@ namespace BepNhanh.BUS
 
         public TaiKhoan Login(string username, string password)
         {
+            SqlStore.ActorId.Value = null;
             var row = data.Find(Text(username,40,"Tên đăng nhập"));
             if (row != null && (bool)row["HoatDong"] && (string)row["VaiTro"] != "DRIVER")
             {
@@ -47,10 +47,13 @@ namespace BepNhanh.BUS
                         case "PENDING": throw new InvalidOperationException("Hồ sơ nhà hàng đang chờ admin duyệt.");
                         case "REJECTED": throw new InvalidOperationException("Hồ sơ bị từ chối. Lý do: " + (string)row["LyDo"]);
                     }
+                    SqlStore.ActorId.Value = (int)row["Id"];
+                    NhatKyDAL.Record("Đăng nhập", username, "Xác thực thành công", true);
                     return new TaiKhoan((int)row["Id"],(string)row["HoTen"],(string)row["VaiTro"],
                     row.IsNull("NhaHangId") ? 0 : (int)row["NhaHangId"]);
                 }
             }
+            NhatKyDAL.Record("Đăng nhập", username, "Xác thực thất bại", false);
             throw new InvalidOperationException("Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản đã khóa.");
         }
 

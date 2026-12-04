@@ -8,6 +8,8 @@ namespace BepNhanh.DAL
 {
     public static class SqlStore
     {
+        public static readonly System.Threading.AsyncLocal<int?> ActorId = new System.Threading.AsyncLocal<int?>();
+
         public static SqlConnection Open()
         {
             var settings = ConfigurationManager.ConnectionStrings["BepNhanh"];
@@ -17,7 +19,8 @@ namespace BepNhanh.DAL
                 connection.Open();
                 using (var cmd = connection.CreateCommand())
                 {
-                    cmd.CommandText = "SET ARITHABORT ON;";
+                    cmd.CommandText = "SET ARITHABORT ON; EXEC sys.sp_set_session_context @key=N'ActorId', @value=@actor;";
+                    cmd.Parameters.AddWithValue("@actor", (object)ActorId.Value ?? DBNull.Value);
                     cmd.ExecuteNonQuery();
                 }
                 return connection;

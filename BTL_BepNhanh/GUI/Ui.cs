@@ -15,7 +15,7 @@ namespace BepNhanh.GUI
         internal static void Run(Action action)
         {
             try { action(); }
-            catch(Exception e) { MessageBox.Show(e.Message,"Bếp Nhanh",MessageBoxButtons.OK,MessageBoxIcon.Warning); }
+            catch(Exception e) { try { BepNhanh.DAL.NhatKyDAL.Record("Thao tác bị từ chối","Ứng dụng",e.Message.Length>500?e.Message.Substring(0,500):e.Message,false); } catch { } MessageBox.Show(e.Message,"Bếp Nhanh",MessageBoxButtons.OK,MessageBoxIcon.Warning); }
         }
 
         internal static Button Button(Control parent,string title,Action action)

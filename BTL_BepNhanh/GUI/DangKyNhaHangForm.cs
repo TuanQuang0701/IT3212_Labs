@@ -4,7 +4,7 @@ using BepNhanh.BUS;
 
 namespace BepNhanh.GUI
 {
-    public sealed partial class DangKyNhaHangForm : Form
+    public sealed partial class DangKyNhaHangForm : UngDungForm
     {
         public string Username => txtUsername.Text.Trim();
 
